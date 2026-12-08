@@ -43,6 +43,7 @@ button { font: inherit; color: inherit; }
 .rope-trigger .rope-line, .rope-trigger .rope-knot, .rope-trigger .rope-tassel { opacity: 0; }
 .stage.open .curtain-left { transform: translateX(-92%); }
 .stage.open .curtain-right { transform: translateX(92%); }
+.stage.open .window { display: none; }
 .stage.open .rope-trigger { right: 3.7vw; }
 .stage.curtains-gone .curtain { opacity: 0; visibility: hidden; pointer-events: none; }
 .stage.curtains-gone { background: #000; }
