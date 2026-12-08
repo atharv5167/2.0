@@ -67,6 +67,7 @@ startMagicPrompt.addEventListener('click', () => {
 headphoneConfirm.addEventListener('click', () => {
   stage.classList.add('magic-started');
   makeDust();
+  window.setTimeout(() => window.startAsciiArt?.(), 650);
 });
 
 rope.addEventListener('pointerdown', (event) => {
