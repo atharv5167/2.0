@@ -33,7 +33,7 @@ button { font: inherit; color: inherit; }
 
 /* Reference-matched opening state: the supplied velvet artwork is split into
    two movable halves so the initial viewport looks like one uninterrupted curtain. */
-.stage { background: #160000; }
+.stage { background: #000; }
 .room-glow, .valance, .pelmet-shadow, .welcome, .instruction { display: none; }
 .curtain { top: 0; height: 100%; width: 50vw; min-width: 0; border-radius: 0; box-shadow: none; background-image: url("curtain-reference.png"); background-repeat: no-repeat; background-size: 200% 100%; transition: transform 2.8s cubic-bezier(.18,.82,.23,1); }
 .curtain-left { left: 0; background-position: left center; }
@@ -45,12 +45,13 @@ button { font: inherit; color: inherit; }
 .stage.open .curtain-right { transform: translateX(92%); }
 .stage.open .rope-trigger { right: 3.7vw; }
 .stage.curtains-gone .curtain { opacity: 0; visibility: hidden; pointer-events: none; }
-.stage.curtains-gone .window, .stage.curtains-gone .reveal-message { opacity: 0; visibility: hidden; pointer-events: none; }
+.stage.curtains-gone { background: #000; }
+.stage.curtains-gone .window, .stage.curtains-gone .reveal-message { display: none; }
 .stage.curtains-gone .rope-trigger { opacity: 0; pointer-events: none; }
-.magic-panel { position: absolute; z-index: 12; left: clamp(28px, 7vw, 110px); top: 50%; width: min(420px, 72vw); transform: translateY(-50%) translateX(-24px); opacity: 0; pointer-events: none; color: #f4e4cf; transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
-.magic-panel.visible { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
-.magic-panel .eyebrow { margin-bottom: 1.25rem; }.magic-panel h2 { max-width: 390px; margin: 0; font-size: clamp(2.7rem, 5vw, 5.2rem); line-height: .9; font-weight: 500; }.magic-panel p:not(.eyebrow) { max-width: 330px; margin: 1.4rem 0 2rem; color: #cbbba8; font-size: 1.15rem; line-height: 1.35; }
-.magic-button { border: 1px solid rgba(215,170,96,.75); border-radius: 999px; padding: 13px 18px; background: rgba(215,170,96,.08); color: #e5c78f; cursor: pointer; font: 500 11px "DM Mono", monospace; letter-spacing: .06em; text-transform: uppercase; transition: background .25s, transform .25s; }.magic-button:hover { background: rgba(215,170,96,.18); transform: translateY(-2px); }.magic-button[hidden] { display: none; }
+.magic-panel { position: absolute; z-index: 12; left: 50%; top: 50%; width: min(720px, 88vw); transform: translate(-50%, -50%) scale(.98); opacity: 0; pointer-events: none; color: #f5f5f5; text-align: center; transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+.magic-panel.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+.magic-panel h2 { margin: 0 auto 2.1rem; max-width: 720px; font-size: clamp(2.4rem, 6vw, 6.4rem); line-height: .95; font-weight: 500; letter-spacing: -.03em; }.magic-panel p[hidden] { display: none; }
+.magic-button { border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 16px 24px; background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 12px 40px rgba(0,0,0,.35); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: rgba(255,255,255,.9); cursor: pointer; font: 500 11px "DM Mono", monospace; letter-spacing: .08em; text-transform: uppercase; transition: background .25s, border-color .25s, transform .25s; }.magic-button:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.45); transform: translateY(-2px); }.magic-button[hidden] { display: none; }
 .dust-field { position: absolute; z-index: 20; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; }.dust { position: absolute; left: 50%; top: 50%; width: var(--size); height: var(--size); border-radius: 50%; background: #d9ad68; box-shadow: 0 0 8px rgba(218,174,105,.6); animation: dust-burst 1.7s var(--delay) cubic-bezier(.1,.7,.2,1) forwards; }.stage.magic-started .dust-field { opacity: 1; }.stage.magic-started .magic-panel { opacity: 0; transform: translateY(-50%) scale(.96); pointer-events: none; }
 @keyframes dust-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.05); } }
 @media (max-width: 700px) {

@@ -1,7 +1,6 @@
 const stage = document.querySelector('#stage');
 const rope = document.querySelector('#ropeTrigger');
 const pullButton = document.querySelector('#pullButton');
-const resetButton = document.querySelector('#resetButton');
 const magicPanel = document.querySelector('#magicPanel');
 const magicTitle = document.querySelector('#magicTitle');
 const magicCopy = document.querySelector('#magicCopy');
@@ -30,7 +29,8 @@ function closeCurtains() {
   stage.classList.remove('open', 'curtains-gone', 'magic-started');
   magicPanel.classList.remove('visible');
   magicTitle.textContent = 'Should I start the magic?';
-  magicCopy.textContent = 'The curtains are gone. What comes next is better with a little darkness.';
+  magicCopy.textContent = '';
+  magicCopy.hidden = true;
   startMagicPrompt.hidden = false;
   headphoneConfirm.hidden = true;
   dustField.replaceChildren();
@@ -54,14 +54,12 @@ function makeDust() {
 }
 
 pullButton.addEventListener('click', openCurtains);
-resetButton.addEventListener('click', closeCurtains);
 rope.addEventListener('click', () => {
   if (!dragging) stage.classList.contains('open') ? closeCurtains() : openCurtains();
 });
 
 startMagicPrompt.addEventListener('click', () => {
-  magicTitle.textContent = 'Are headphones plugged in?';
-  magicCopy.textContent = 'It is important to use headphones before the magic begins.';
+  magicTitle.textContent = 'Are the headphones plugged in and volume full?';
   startMagicPrompt.hidden = true;
   headphoneConfirm.hidden = false;
 });
