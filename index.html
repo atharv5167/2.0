@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#160b12" />
+  <title>Pull the Curtain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="curtain.css" />
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="room-glow" aria-hidden="true"></div>
+    <section class="window" aria-label="A window behind red curtains">
+      <div class="sky" aria-hidden="true">
+        <span class="moon"></span>
+        <span class="star star-one"></span><span class="star star-two"></span>
+        <span class="star star-three"></span><span class="star star-four"></span>
+        <span class="city city-one"></span><span class="city city-two"></span>
+        <span class="city city-three"></span><span class="city city-four"></span>
+        <span class="city city-five"></span>
+      </div>
+      <div class="window-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sill" aria-hidden="true"></div>
+    </section>
+
+    <div class="curtain curtain-left" aria-hidden="true"><div class="folds"></div><div class="valance-edge"></div></div>
+    <div class="curtain curtain-right" aria-hidden="true"><div class="folds"></div><div class="valance-edge"></div></div>
+
+    <div class="valance" aria-hidden="true"><div class="valance-folds"></div></div>
+    <div class="pelmet-shadow" aria-hidden="true"></div>
+
+    <section class="welcome" aria-live="polite">
+      <p class="eyebrow">A little theatre</p>
+      <h1>Pull the curtain.</h1>
+      <p class="hint">There’s something waiting behind it.</p>
+      <button class="pull-button" id="pullButton" type="button">
+        <span class="button-rope" aria-hidden="true"></span>
+        <span>Pull to reveal</span>
+      </button>
+    </section>
+
+    <button class="rope-trigger" id="ropeTrigger" type="button" aria-label="Pull the rope to open the curtains">
+      <span class="rope-line"></span>
+      <span class="rope-knot"></span>
+      <span class="rope-tassel"><i></i><i></i><i></i></span>
+    </button>
+
+    <div class="reveal-message" id="revealMessage" aria-live="polite">
+      <p class="eyebrow">The room is yours</p>
+      <h2>Good evening.</h2>
+      <button id="resetButton" type="button">Close the curtain</button>
+    </div>
+    <section class="magic-panel" id="magicPanel" aria-live="polite">
+      <p class="eyebrow">A quiet moment</p>
+      <h2 id="magicTitle">Should I start the magic?</h2>
+      <p id="magicCopy">The curtains are gone. What comes next is better with a little darkness.</p>
+      <button class="magic-button" id="startMagicPrompt" type="button">Start the magic</button>
+      <button class="magic-button" id="headphoneConfirm" type="button" hidden>Yes, headphones are plugged in</button>
+    </section>
+    <div class="dust-field" id="dustField" aria-hidden="true"></div>
+    <p class="instruction" id="instruction">Drag the rope upward, or click it</p>
+  </main>
+  <script src="curtain.js"></script>
+</body>
+</html>
