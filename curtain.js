@@ -7,10 +7,14 @@ const magicCopy = document.querySelector('#magicCopy');
 const startMagicPrompt = document.querySelector('#startMagicPrompt');
 const headphoneConfirm = document.querySelector('#headphoneConfirm');
 const dustField = document.querySelector('#dustField');
+const magicAudio = document.querySelector('#magicAudio');
+const nahiButton = document.querySelector('#nahiButton');
 
 let dragging = false;
 let startY = 0;
 let openTimer;
+let nahiTimer;
+let musicStopTimer;
 
 function showMagicPanel() {
   stage.classList.add('curtains-gone');
@@ -26,6 +30,8 @@ function openCurtains() {
 
 function closeCurtains() {
   window.clearTimeout(openTimer);
+  window.clearTimeout(nahiTimer);
+  window.clearTimeout(musicStopTimer);
   stage.classList.remove('open', 'curtains-gone', 'magic-started');
   magicPanel.classList.remove('visible');
   magicTitle.textContent = 'Should I start the magic?';
@@ -34,7 +40,23 @@ function closeCurtains() {
   startMagicPrompt.hidden = false;
   headphoneConfirm.hidden = true;
   dustField.replaceChildren();
+  nahiButton.classList.remove('visible');
+  magicAudio.pause();
+  magicAudio.currentTime = 0;
   rope.setAttribute('aria-label', 'Pull the rope to open the curtains');
+}
+
+function stopMagicAudio() {
+  window.clearTimeout(musicStopTimer);
+  magicAudio.pause();
+  magicAudio.currentTime = 0;
+}
+
+function startMagicAudio() {
+  magicAudio.volume = 1;
+  magicAudio.currentTime = 0;
+  magicAudio.play().catch(() => {});
+  musicStopTimer = window.setTimeout(stopMagicAudio, 49000);
 }
 
 function makeDust() {
@@ -66,9 +88,13 @@ startMagicPrompt.addEventListener('click', () => {
 
 headphoneConfirm.addEventListener('click', () => {
   stage.classList.add('magic-started');
+  startMagicAudio();
+  nahiTimer = window.setTimeout(() => nahiButton.classList.add('visible'), 60000);
   makeDust();
   window.setTimeout(() => window.startAsciiArt?.(), 650);
 });
+
+nahiButton.addEventListener('click', stopMagicAudio);
 
 rope.addEventListener('pointerdown', (event) => {
   dragging = false;
