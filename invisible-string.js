@@ -3,6 +3,7 @@
   const ctx = canvas.getContext('2d');
   const introEl = document.querySelector('#stringIntro');
   const endingEl = document.querySelector('#stringEnding');
+  const clickHintEl = document.querySelector('#stringClickHint');
   const endingLines = endingEl ? Array.from(endingEl.querySelectorAll('.string-line')) : [];
 
   const TAU = Math.PI * 2;
@@ -31,6 +32,7 @@
   let trailB = [];
   let sparks = [];
   let burstTriggered = false;
+  let isMerged = false;
   let heartTraceA = [];
   let heartTraceB = [];
 
@@ -381,6 +383,9 @@
       if (endingLines[1]) endingLines[1].classList.toggle('visible', elapsed >= CONVERGE_END + 1.8);
       if (endingLines[2]) endingLines[2].classList.toggle('visible', elapsed >= CONVERGE_END + 2.7);
     }
+    if (clickHintEl) {
+      clickHintEl.classList.toggle('visible', isMerged);
+    }
   }
 
   let lastFrameTime = 0;
@@ -439,6 +444,8 @@
     } else {
       if (!burstTriggered) {
         burstTriggered = true;
+        isMerged = true;
+        canvas.classList.add('clickable');
         spawnCollisionBurst();
       }
       const burstElapsed = elapsed - CONVERGE_END;
@@ -448,12 +455,13 @@
         drawTrail(trailB, trailFade);
       }
 
-      const pulse = 0.88 + 0.12 * Math.sin(burstElapsed * 2.2);
+      const fastBeat = Math.pow(0.5 + 0.5 * Math.sin(burstElapsed * 11.5), 2);
+      const pulse = 0.85 + 0.22 * fastBeat;
       drawHeartOutline(0.95, pulse);
       drawBurst(burstElapsed, dt);
 
-      // Single unified pulsing orb at the heart center
-      const coreScale = Math.max(12, unit * 0.025) * (0.94 + 0.08 * Math.sin(burstElapsed * 2.6));
+      // Single unified fast-beating pink orb at the heart center
+      const coreScale = Math.max(12, unit * 0.025) * (0.82 + 0.34 * fastBeat);
       drawGlowOrb(cx, cy, coreScale, 1);
     }
 
@@ -483,6 +491,8 @@
     if (running) return;
     running = true;
     burstTriggered = false;
+    isMerged = false;
+    canvas.classList.remove('clickable');
     trailA = [];
     trailB = [];
     sparks = [];
@@ -497,13 +507,27 @@
 
   function stopInvisibleString() {
     running = false;
+    isMerged = false;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
-    canvas.classList.remove('visible');
+    canvas.classList.remove('visible', 'clickable');
     if (introEl) introEl.classList.remove('visible');
     if (endingEl) endingEl.classList.remove('visible');
+    if (clickHintEl) clickHintEl.classList.remove('visible');
     endingLines.forEach((line) => line.classList.remove('visible'));
   }
+
+  canvas.addEventListener('click', (event) => {
+    if (!running || !isMerged) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const hitRadius = Math.max(75, unit * 0.15);
+    if (Math.hypot(x - cx, y - cy) <= hitRadius) {
+      stopInvisibleString();
+      window.dispatchEvent(new CustomEvent('invisible-string-beat-clicked'));
+    }
+  });
 
   window.addEventListener('resize', () => {
     if (running) resize();

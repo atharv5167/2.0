@@ -33,6 +33,8 @@ function closeCurtains() {
   window.clearTimeout(musicStopTimer);
   stage.classList.remove('open', 'curtains-gone', 'magic-started', 'vanished');
   window.stopInvisibleString?.();
+  window.stopArtOfChoosingYou?.();
+  window.stopMakeAWish?.();
   magicPanel.classList.remove('visible');
   magicTitle.textContent = 'Should I start the magic?';
   magicCopy.textContent = '';
@@ -141,6 +143,18 @@ window.addEventListener('ascii-vanish-complete', () => {
         window.startInvisibleString?.();
       }
     }, 350);
+  }
+});
+
+window.addEventListener('invisible-string-beat-clicked', () => {
+  if (stage.classList.contains('vanished')) {
+    window.startArtOfChoosingYou?.();
+  }
+});
+
+window.addEventListener('choosing-you-complete', () => {
+  if (stage.classList.contains('vanished')) {
+    window.startMakeAWish?.();
   }
 });
 
