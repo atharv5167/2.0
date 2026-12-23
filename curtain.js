@@ -8,12 +8,12 @@ const startMagicPrompt = document.querySelector('#startMagicPrompt');
 const headphoneConfirm = document.querySelector('#headphoneConfirm');
 const dustField = document.querySelector('#dustField');
 const magicAudio = document.querySelector('#magicAudio');
+const stringAudio = document.querySelector('#stringAudio');
 const nahiButton = document.querySelector('#nahiButton');
 
 let dragging = false;
 let startY = 0;
 let openTimer;
-let nahiTimer;
 let musicStopTimer;
 
 function showMagicPanel() {
@@ -30,9 +30,9 @@ function openCurtains() {
 
 function closeCurtains() {
   window.clearTimeout(openTimer);
-  window.clearTimeout(nahiTimer);
   window.clearTimeout(musicStopTimer);
-  stage.classList.remove('open', 'curtains-gone', 'magic-started');
+  stage.classList.remove('open', 'curtains-gone', 'magic-started', 'vanished');
+  window.stopInvisibleString?.();
   magicPanel.classList.remove('visible');
   magicTitle.textContent = 'Should I start the magic?';
   magicCopy.textContent = '';
@@ -43,6 +43,7 @@ function closeCurtains() {
   nahiButton.classList.remove('visible');
   magicAudio.pause();
   magicAudio.currentTime = 0;
+  stopStringAudio();
   rope.setAttribute('aria-label', 'Pull the rope to open the curtains');
 }
 
@@ -50,6 +51,20 @@ function stopMagicAudio() {
   window.clearTimeout(musicStopTimer);
   magicAudio.pause();
   magicAudio.currentTime = 0;
+}
+
+function stopStringAudio() {
+  if (!stringAudio) return;
+  stringAudio.pause();
+  stringAudio.currentTime = 0;
+}
+
+function startStringAudio() {
+  if (!stringAudio) return;
+  stringAudio.muted = false;
+  stringAudio.volume = 1;
+  stringAudio.currentTime = 0;
+  stringAudio.play().catch(() => {});
 }
 
 function startMagicAudio() {
@@ -89,12 +104,45 @@ startMagicPrompt.addEventListener('click', () => {
 headphoneConfirm.addEventListener('click', () => {
   stage.classList.add('magic-started');
   startMagicAudio();
-  nahiTimer = window.setTimeout(() => nahiButton.classList.add('visible'), 60000);
   makeDust();
   window.setTimeout(() => window.startAsciiArt?.(), 650);
 });
 
-nahiButton.addEventListener('click', stopMagicAudio);
+window.addEventListener('ascii-art-complete', () => {
+  if (stage.classList.contains('magic-started')) {
+    nahiButton.classList.add('visible');
+  }
+});
+
+function vanishAll() {
+  stopMagicAudio();
+  if (stringAudio) {
+    stringAudio.muted = true;
+    stringAudio.play().then(() => {
+      stringAudio.pause();
+      stringAudio.currentTime = 0;
+      stringAudio.muted = false;
+    }).catch(() => {
+      stringAudio.muted = false;
+    });
+  }
+  nahiButton.classList.remove('visible');
+  stage.classList.add('vanished');
+  window.vanishAsciiArt?.();
+}
+
+nahiButton.addEventListener('click', vanishAll);
+
+window.addEventListener('ascii-vanish-complete', () => {
+  if (stage.classList.contains('vanished')) {
+    window.setTimeout(() => {
+      if (stage.classList.contains('vanished')) {
+        startStringAudio();
+        window.startInvisibleString?.();
+      }
+    }, 350);
+  }
+});
 
 rope.addEventListener('pointerdown', (event) => {
   dragging = false;

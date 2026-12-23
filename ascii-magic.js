@@ -4,7 +4,10 @@
   const art = window.ASCII_ART_DATA;
   const ramp = '  .:-~=+*?!7%8@0';
   let running = false;
+  let completed = false;
+  let vanishing = false;
   let startTime = 0;
+  let vanishStart = 0;
   let cells = [];
   let layout = null;
 
@@ -57,6 +60,43 @@
 
   function frame(now) {
     if (!running || !layout) return;
+    if (vanishing) {
+      const vanishSeconds = 2.4;
+      const vanishProgress = Math.min(1, (now - vanishStart) / 1000 / vanishSeconds);
+      const ease = vanishProgress * vanishProgress;
+      ctx.clearRect(0, 0, layout.width, layout.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${layout.fontSize}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+
+      for (let index = 0; index < cells.length; index += 1) {
+        const cell = cells[index];
+        const targetX = layout.left + cell.col * layout.cellW + layout.cellW / 2;
+        const targetY = layout.top + cell.row * layout.cellH + layout.cellH / 2;
+        const angle = hash(cell.col, cell.row) * Math.PI * 2;
+        const speed = 60 + hash(index, 7) * 260;
+        const driftX = Math.cos(angle) * speed * ease;
+        const driftY = Math.sin(angle) * speed * ease - 90 * ease;
+        const fade = Math.max(0, 1 - smoothstep(cell.delay * .25, .65 + cell.delay * .15, vanishProgress));
+        if (fade <= 0.01) continue;
+        ctx.fillStyle = cell.color;
+        ctx.globalAlpha = fade * (cell.ch === ' ' ? .2 : 1);
+        ctx.fillText(cell.ch, targetX + driftX, targetY + driftY);
+      }
+
+      if (vanishProgress >= 1) {
+        running = false;
+        vanishing = false;
+        ctx.clearRect(0, 0, layout.width, layout.height);
+        canvas.classList.remove('visible');
+        window.dispatchEvent(new CustomEvent('ascii-vanish-complete'));
+        return;
+      }
+
+      requestAnimationFrame(frame);
+      return;
+    }
+
     const elapsed = (now - startTime) / 1000;
     const sphereSeconds = 4.8;
     const buildSeconds = 11.5;
@@ -106,18 +146,32 @@
       ctx.fillText(cell.ch, x, y + wave);
     }
 
+    if (!completed && elapsed >= sphereSeconds + buildSeconds) {
+      completed = true;
+      window.dispatchEvent(new CustomEvent('ascii-art-complete'));
+    }
+
     requestAnimationFrame(frame);
   }
 
   function startAsciiArt() {
     if (running || !art) return;
     running = true;
+    completed = false;
+    vanishing = false;
     resize();
     canvas.classList.add('visible');
     startTime = performance.now();
     requestAnimationFrame(frame);
   }
 
+  function vanishAsciiArt() {
+    if (!running || vanishing) return;
+    vanishing = true;
+    vanishStart = performance.now();
+  }
+
   window.addEventListener('resize', () => { if (running) resize(); });
   window.startAsciiArt = startAsciiArt;
+  window.vanishAsciiArt = vanishAsciiArt;
 })();
